@@ -1,0 +1,16 @@
+version: 1
+locals:
+  indep: { count: 1, from: [humans, "!pr/authors", "!acme-ci"] }
+  strict:
+    verdict: { claude: comments, seats: [{ count: 1, from: [humans, "!acme-ci"] }, "@indep"] }
+rules:
+  - purpose: "Baseline: two people, one independent. Claude approves only when its review passes."
+    paths: ["**"]
+    verdict: { claude: comments, seats: [{ count: 1, from: humans }, "@indep"] }
+    reuse: false
+    override:
+      - { if: "ALL pr/authors = [humans] AND claude/code_review = pass", verdict: { claude: approves, seats: [{ count: 1, from: [humans, "!pr/authors"] }] } }
+  - purpose: "Review controls, CI and agent config need two humans, one independent."
+    paths: ["**/.claude/**", ".github/**", "CLAUDE.md", "AGENTS.md", ".mcp.json", "REVIEW.md", "**/CODEOWNERS"]
+    nested: inherit
+    use: ["@strict"]

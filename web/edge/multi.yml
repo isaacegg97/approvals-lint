@@ -1,0 +1,7 @@
+version: 1
+rules:
+  - purpose: "x"
+    paths: ["**"]
+    verdict: {claude: comments, seats: 1}
+---
+version: 1

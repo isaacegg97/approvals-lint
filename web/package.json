@@ -1,0 +1,15 @@
+{
+  "name": "approvals-lint-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline single-file linter for Claude Approvals policy files",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test.mjs"
+  },
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "yaml": "2.9.1"
+  }
+}

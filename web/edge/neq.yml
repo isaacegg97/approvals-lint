@@ -1,0 +1,8 @@
+version: 1
+rules:
+  - purpose: "x"
+    paths: ["**"]
+    verdict: {claude: comments, seats: 2}
+    override:
+      - { if: "pr/approved_by != empty", verdict: { claude: comments, seats: 1 } }
+      - { if: "claude/code_review != fail", verdict: { claude: comments, seats: 1 } }

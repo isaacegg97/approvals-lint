@@ -1,0 +1,11 @@
+version: 1
+locals:
+  s: { claude: comments, seats: 2 }
+rules:
+  - purpose: "x"
+    paths: ["**"]
+    use: ["@nope"]
+    verdict: "@s"
+  - purpose: "y"
+    paths: ["!a/**"]
+    verdict: {claude: blocks, seats: 1}

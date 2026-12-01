@@ -1,0 +1,10 @@
+version: 1
+description: "Wide"
+model: claude-opus-4-1-20250805
+prompt: "x"
+outputs:
+  severity: { type: criteria, values: ["true", error, Mixed] }
+inputs:
+  rigor: { values: [quick, thorough], default: quick }
+budget: { time: 9000, cost: 50 }
+bogus: 1

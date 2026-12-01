@@ -1,0 +1,52 @@
+version: 1
+run: parallel
+locals:
+  unused_one: { count: 1, from: humans }
+rules:
+  - purpose: "Everything. Low risk drops it to nobody. Ünicöde here."
+    paths: ["**", "!**/*.md"]
+    verdict: { claude: comments, seats: 2 }
+    reuse: { seats: "claude/diff <= same_intent" }
+    advisory: [repo/risk, repo/wide, repo/nope]
+    override:
+      - { if: "repo/risk = low", verdict: { claude: comments, seats: 1 } }
+      - { if: "repo/risk = low", verdict: { claude: comments, seats: 0 } }
+      - { if: "repo/risk = error", verdict: { claude: comments, seats: 2 } }
+      - { if: "true", verdict: { claude: comments, seats: 2 } }
+      - { if: "pr/files_changed < 3", verdict: { claude: comments, seats: 1 } }
+      - { if: "claude/code_review(level=quick) = pass", verdict: { claude: comments, seats: 1 } }
+  - purpose: "Library code."
+    paths: ["lib/**"]
+    verdict: { claude: comments, seats: [{ count: 3, from: [ana-acme, bo-acme] }, { count: 1, from: [everyone, x] }, { count: 1, from: ["!pr/authors"] }] }
+    reuse: "claude/diff <= different"
+    findings:
+      resolution:
+        - { if: "finding/severity >= high", from: acme/leads }
+    override:
+      - { if: "pr/opened_by = ana-acme", verdict: { claude: comments, seats: 1 } }
+      - { if: "NOT claude/code_review = pass", verdict: { claude: comments, seats: 1 } }
+      - { if: "pr/authors = 'x'", verdict: { claude: comments, seats: 1 } }
+      - { if: "claude/code_review = passed", verdict: { claude: comments, seats: 1 } }
+      - { if: "claude/code_review(level=fast) = pass", verdict: { claude: comments, seats: 1 } }
+      - { if: "foo/bar = 1", verdict: { claude: comments, seats: 1 } }
+      - { if: "repo/BadName = low", verdict: { claude: comments, seats: 1 } }
+      - { if: "pr/files_changed > many", verdict: { claude: comments, seats: 1 } }
+      - { if: "claude/code_review = pass and pr/files_changed < 3", verdict: { claude: comments, seats: 1 } }
+      - { if: "claude/code_review = pass AND pr/files_changed < 3 OR pr/diff_lines < 5", verdict: { claude: comments, seats: 1 } }
+      - { if: "(claude/code_review = pass", verdict: { claude: comments, seats: 1 } }
+      - { if: "pr/base = 'release/**' AND ALL pr/authors = @missing", verdict: { claude: comments, seats: 1 } }
+      - { if: "repo/risk = low", verdict: { claude: comments, seats: 1 } }
+  - purpose: "CI."
+    paths: [".github/**"]
+    verdict: { claude: comments, seats: [{ count: 1, from: [ana-acme, bo-acme, "!pr/authors"] }] }
+  - purpose: "Wrong shapes."
+    paths: ["x/**"]
+    verdict: { claude: comments, seats: [{ count: 1, from: [nobody] }] }
+  - purpose: "Advisory with no verdict."
+    paths: ["y/**"]
+    advisory: [claude/code_review]
+  - purpose: "Observe on a sensitive path."
+    paths: ["CLAUDE.md"]
+    mode: observe
+    verdict: { claude: comments, seats: 2 }
+# trailing comment with a zero width space here:​

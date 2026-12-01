@@ -1,0 +1,8 @@
+version: 1
+description: "How risky is this?"
+model: opus
+prompt: "Rate it."
+outputs:
+  risk: { type: ordinal, values: [low, medium, high] }
+  ok: { type: criteria, values: [yes, no] }
+tools: [code, comment, labels, reviewers, findings]

@@ -1,0 +1,6 @@
+version: 1
+rules:
+  - purpose: "x"
+    paths: ["**"]
+    verdict: {claude: comments, seats: 17, max_age: 99d}
+    mode: sometimes

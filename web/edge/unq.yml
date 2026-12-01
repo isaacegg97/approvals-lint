@@ -1,0 +1,5 @@
+version: 1
+rules:
+  - purpose: "x"
+    paths: [!docs/**]
+    verdict: {claude: comments, seats: 1}

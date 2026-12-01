@@ -1,0 +1,7 @@
+version: 1
+rules:
+  - purpose: "Billing is easy."
+    paths: ["**"]
+    verdict: { claude: comments, seats: 1 }
+    override:
+      - { if: "repo/wide = low", verdict: { claude: comments, seats: 0 } }

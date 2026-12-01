@@ -1,0 +1,29 @@
+version: 1
+rules:
+  - purpose: "Docs are easy."
+    paths: ["*.md", "docs", "infra/"]
+    verdict: { claude: approves, seats: 1 }
+    override:
+      - { if: "ANY pr/authors = ['ana-acme']", verdict: { seats: 0 } }
+      - { if: "pr/diff_lines <= 20", verdict: { claude: approves, seats: 1 } }
+      - { if: "claude/code_review != fail", verdict: { claude: approves, seats: 1 } }
+  - purpose: "Bots can merge deps."
+    paths: ["package.json", "!vendor/**"]
+    verdict: { claude: approves, seats: [{ count: 1, from: everyone }] }
+    reuse: "true"
+    findings:
+      resolution: humans
+  - purpose: "Tighter for payments"
+    paths: ["services/payments/**"]
+    if: "pr/files_changed > 3"
+    verdict: { claude: comments, seats: 2 }
+    reuse:
+      seats: "claude/code_review = pass"
+    override:
+      - { if: "ALL pr/authors = ['ana-acme']", verdict: { claude: comments, seats: 3 } }
+      - { if: "claude/code_review = pass", verdict: { claude: approves, seats: 1 } }
+    findings:
+      resolution: [humans]
+  - purpose: "Typo key"
+    paths: ["x/**"]
+    verdicts: { claude: comments, seats: 2 }

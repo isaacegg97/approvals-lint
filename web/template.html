@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="__CSP__">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Approvals Policy Linter</title>
+<style>
+:root{
+  --bg:#fbfbfa; --fg:#1d1d1b; --muted:#5f5f5a; --line:#d9d9d3; --card:#ffffff; --accent:#1f5fbf;
+  --err:#b3261e; --err-bg:#fdecea; --high:#b3261e; --high-bg:#fdecea;
+  --warn:#8a5a00; --warn-bg:#fff4dc; --info:#4a4a46; --info-bg:#efefea;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141413; --fg:#ecece8; --muted:#a3a39b; --line:#34342f; --card:#1c1c1a; --accent:#7fb0ff;
+    --err:#ff8a80; --err-bg:#3a1c1a; --high:#ff8a80; --high-bg:#3a1c1a;
+    --warn:#ffc65c; --warn-bg:#3a2e12; --info:#c4c4bc; --info-bg:#2a2a27;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141413; --fg:#ecece8; --muted:#a3a39b; --line:#34342f; --card:#1c1c1a; --accent:#7fb0ff;
+  --err:#ff8a80; --err-bg:#3a1c1a; --high:#ff8a80; --high-bg:#3a1c1a;
+  --warn:#ffc65c; --warn-bg:#3a2e12; --info:#c4c4bc; --info-bg:#2a2a27;
+}
+*{box-sizing:border-box}
+html{color-scheme:light dark}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:920px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;margin:0 0 4px}
+h2{font-size:1.05rem;margin:28px 0 8px}
+.sub{color:var(--muted);margin:0 0 4px}
+.pill{display:inline-block;font-size:.78rem;border:1px solid var(--line);border-radius:999px;padding:1px 10px;color:var(--muted);margin-top:6px}
+.pane{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+label{font-size:.85rem;color:var(--muted)}
+input[type=text],select,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+input[type=text]{flex:1;min-width:200px;font-family:var(--mono);font-size:.88rem}
+textarea{width:100%;font-family:var(--mono);font-size:.85rem;line-height:1.45;min-height:220px;resize:vertical;margin-top:8px;tab-size:2}
+textarea.small{min-height:70px}
+button{font:inherit;font-size:.9rem;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme="dark"] button.primary{color:#111}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) button.primary{color:#111}}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.summary{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 12px}
+.count{font-size:.85rem;border-radius:6px;padding:2px 10px;border:1px solid var(--line)}
+.f{border:1px solid var(--line);border-left-width:4px;border-radius:8px;background:var(--card);padding:10px 12px;margin:0 0 8px}
+.f.ERROR,.f.HIGH{border-left-color:var(--high)}
+.f.WARN{border-left-color:var(--warn)}
+.f.INFO{border-left-color:var(--info)}
+.f .head{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:.85rem}
+.badge{font-weight:600;font-size:.75rem;letter-spacing:.03em;border-radius:4px;padding:1px 7px}
+.badge.ERROR,.badge.HIGH{background:var(--high-bg);color:var(--high)}
+.badge.WARN{background:var(--warn-bg);color:var(--warn)}
+.badge.INFO{background:var(--info-bg);color:var(--info)}
+.code{font-family:var(--mono);color:var(--muted)}
+.rule{color:var(--muted);overflow-wrap:anywhere}
+.msg{margin:4px 0 0;overflow-wrap:anywhere}
+.basis{font-size:.75rem;color:var(--muted)}
+.file{font-family:var(--mono);font-size:.9rem;margin:16px 0 6px}
+.note{font-size:.85rem;color:var(--muted);margin-top:20px}
+.crash{border:2px solid var(--err);background:var(--err-bg);color:var(--err);border-radius:8px;padding:12px;font-weight:600}
+.mt8{margin-top:8px}
+.mt12{margin-top:12px}
+.empty{color:var(--muted);border:1px dashed var(--line);border-radius:8px;padding:14px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Approvals policy linter</h1>
+  <p class="sub">Static security and correctness checks for Claude Approvals policy files (<code>.claude/approvals.yml</code>) and classifier definitions (<code>.claude/classifiers/&lt;name&gt;/def.yml</code>), written against the <a href="https://code.claude.com/docs/en/approvals-policy" rel="noopener noreferrer">policy reference</a>.</p>
+  <span class="pill">Runs entirely in your browser. No network access: the page's CSP blocks all requests.</span>
+
+  <h2>Files</h2>
+  <p class="basis">The path decides the kind: <code>.claude/approvals.yml</code> or <code>dir/.claude/approvals.yml</code> is a policy; <code>.claude/classifiers/name/def.yml</code> is a classifier definition (a <code>prompt.md</code> beside it can be pasted as its own file so the page knows it exists).</p>
+  <div id="panes"></div>
+  <div class="row">
+    <button type="button" id="add">Add another policy file</button>
+    <button type="button" id="add-def">Add classifier definition</button>
+    <button type="button" id="ex-starter">Load doc starter</button>
+    <button type="button" id="ex-weak">Load weak example</button>
+  </div>
+
+  <h2>Options</h2>
+  <div class="pane">
+    <label for="extra">Extra sensitive paths. One concrete file path per line; each must need an independent reviewer.</label>
+    <textarea id="extra" class="small" spellcheck="false" placeholder="infra/prod/main.tf"></textarea>
+    <div class="row mt8">
+      <input type="checkbox" id="fullrepo">
+      <label for="fullrepo">These files are the whole repo: a <code>repo/&lt;name&gt;</code> classifier with no definition here is an error, not a note</label>
+    </div>
+    <div class="row mt8">
+      <label for="minsev">Show</label>
+      <select id="minsev">
+        <option value="0">everything</option>
+        <option value="1">warnings and up</option>
+        <option value="2">high and up</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row mt12">
+    <button type="button" class="primary" id="run">Lint</button>
+    <button type="button" id="copy">Copy report</button>
+    <span id="copystate" class="basis" role="status"></span>
+  </div>
+
+  <h2>Findings</h2>
+  <div id="out" aria-live="polite"></div>
+
+  <p class="note">Static checks only. Classifier answers, team membership and GitHub branch protection are not evaluated, so a clean run means none of the known patterns, not that the policy is safe. Tags: <b>doc</b> means the policy reference says it is a hazard or refused; <b>heuristic</b> is a judgment call. This page is a drafting aid. It enforces nothing: run the CLI in CI on the pull request for that.</p>
+</main>
+<script>
+__SCRIPT__
+</script>
+</body>
+</html>
